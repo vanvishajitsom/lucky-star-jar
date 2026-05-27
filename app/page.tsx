@@ -27,12 +27,17 @@ type Star = {
 }
 
 export default function LuckyJar() {
+  type Memory = {
+  msg: string
+  date: string
+}
   const [isAdmin, setIsAdmin] = useState(false) 
   const [adminInput, setAdminInput] = useState('')  
   const [adminMode, setAdminMode] = useState(false)  //อันนี้เผื่อไว้สำหรับเปิดโหมด admin เพื่อดูข้อความทั้งหมดได้ในหน้าเดียว (ไม่ต้องรอวันถัดไป) แต่ตอนนี้ยังไม่ทำ UI นะ
   const [showAdmin, setShowAdmin] = useState(false)  // toggle แสดง panel admin
   const [newMessage, setNewMessage] = useState('')   
-  const [user, setUser] = useState<any>(null)
+  type User = import("firebase/auth").User | null
+  const [user, setUser] = useState<User>(null)
 
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [enableFlash, setEnableFlash] = useState(true)
@@ -67,10 +72,7 @@ export default function LuckyJar() {
 
   const [fullMessage, setFullMessage] = useState<string | null>(null)
   const [message, setMessage] = useState('')
-  type Memory = {
-  msg: string
-  date: string
-}
+
   const [collected, setCollected] = useState<Memory[]>([])
   const [showBook, setShowBook] = useState(false)
   const [showSecret, setShowSecret] = useState(false)
@@ -81,7 +83,7 @@ export default function LuckyJar() {
     minutes: 0,
     seconds: 0
   })
-  const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const musicRef = useRef<HTMLAudioElement | null>(null)
   const anniversaryDate = new Date("2025-10-12T21:42:00Z")
 
@@ -221,20 +223,11 @@ export default function LuckyJar() {
   }, [])
 
  useEffect(() => {
-  const loadMessages = async () => {
-    const snap = await getDocs(
-      collection(db, "messages")
-    )
-
-    const firebaseMessages =
-      snap.docs.map(doc => doc.data().text)
-
-    if (firebaseMessages.length > 0) {
-      setMessages(firebaseMessages)
-    }
-  }
-
-  loadMessages()
+  (async () => {
+    const snap = await getDocs(collection(db, "messages"))
+    const firebaseMessages = snap.docs.map(doc => doc.data().text)
+    if (firebaseMessages.length > 0) setMessages(firebaseMessages)
+  })()
 }, [])
  
   // 💥 cinematic OPEN JAR
